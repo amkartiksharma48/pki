@@ -1,0 +1,221 @@
+PRACTICAL: Create CA and issue a website certificate using XCA, then host HTTPS website.
+
+1. OPEN XCA
+   - Open XCA.
+   - Open existing database: DITISS.xdb.
+
+2. CREATE ROOT CA
+   - Private Keys → New Key.
+   - Name: root
+   - Type: RSA
+   - Size: 4096
+   - Click Create.
+
+   - Certificates → New Certificate.
+   - Source tab:
+     Select Create a self signed certificate.
+     Signature algorithm: SHA 256.
+     Template: [default] CA.
+     Click Apply extensions.
+
+   - Subject tab:
+     Country: IN
+     Organisation: CDAC
+     Common Name: DITISS Root CA
+     Private key: root
+
+   - Extensions tab:
+     Type: Certification Authority
+     Validity: 10 years
+     Click Apply.
+
+   - Key usage tab:
+     Select Certificate Sign.
+     Select CRL Sign.
+     Click OK.
+
+3. CREATE SUB CA
+   - Private Keys → New Key.
+   - Name: sub
+   - Type: RSA
+   - Size: 2048
+   - Click Create.
+
+   - Certificates → New Certificate.
+   - Source tab:
+     Select Use this Certificate for signing: DITISS Root CA.
+     Template: [default] CA.
+     Click Apply extensions.
+
+   - Subject tab:
+     Common Name: DITISS Sub CA
+     Private key: sub
+
+   - Extensions tab:
+     Type: Certification Authority
+     Path length: 0
+     Validity: 5 years
+     Click Apply.
+
+   - Key usage tab:
+     Select Certificate Sign.
+     Select CRL Sign.
+     Click OK.
+
+4. CREATE WEBSITE CERTIFICATE
+   - Private Keys → New Key.
+   - Name: server
+   - Type: RSA
+   - Size: 2048
+   - Click Create.
+
+   - Certificates → New Certificate.
+   - Source tab:
+     Select Use this Certificate for signing: DITISS Sub CA.
+     Template: [default] TLS_server.
+     Click Apply extensions.
+
+   - Subject tab:
+     Country: IN
+     Organisation: CDAC
+     Common Name: www.ditiss.local
+     Private key: server
+
+   - Extensions tab:
+     Type: End Entity
+     Validity: 1 year
+     Subject Alternative Name:
+     DNS:www.ditiss.local
+     Click Apply.
+
+   - Key usage tab:
+     Confirm Digital Signature.
+     Confirm Key Encipherment.
+     Confirm TLS Web Server Authentication.
+     Click OK.
+
+5. EXPORT CERTIFICATES AND KEY
+   - Certificates tab → Select DITISS Root CA → Export.
+     Format: PEM
+     Save as: root.crt
+
+   - Select DITISS Sub CA → Export.
+     Format: PEM
+     Save as: sub.crt
+
+   - Select www.ditiss.local → Export.
+     Format: PEM
+     Save as: server.crt
+
+   - Select www.ditiss.local → Export.
+     Format: PEM chain
+     Save as: fullchain.crt
+
+   - Private Keys tab → Select server → Export.
+     Format: PEM private.
+     Do not set a password.
+     Save as: server.key
+
+6. COPY FILES TO UBUNTU
+   Copy these files into ~/pkilab:
+   root.crt
+   sub.crt
+   server.crt
+   fullchain.crt
+   server.key
+
+7. VERIFY CERTIFICATE CHAIN
+   cd ~/pkilab
+
+   openssl verify -CAfile root.crt -untrusted sub.crt server.crt
+
+   openssl x509 -in server.crt -noout -ext subjectAltName,basicConstraints
+
+   openssl x509 -in root.crt -noout -ext basicConstraints
+
+8. INSTALL APACHE AND ENABLE HTTPS
+   sudo apt update
+   sudo apt install -y apache2
+   sudo a2enmod ssl
+   sudo ufw allow 'Apache Full'
+
+9. COPY CERTIFICATE FILES
+   sudo mkdir -p /etc/ssl/ditiss
+
+   sudo cp fullchain.crt server.key /etc/ssl/ditiss/
+
+   sudo chmod 600 /etc/ssl/ditiss/server.key
+
+10. CREATE WEBSITE
+    sudo mkdir -p /var/www/ditiss
+
+    echo "<h1>Welcome to DITISS HTTPS Website</h1>" | sudo tee /var/www/ditiss/index.html
+
+11. CONFIGURE APACHE
+    sudo nano /etc/apache2/sites-available/ditiss.conf
+
+    Paste:
+
+    <VirtualHost *:443>
+        ServerName www.ditiss.local
+        DocumentRoot /var/www/ditiss
+
+        SSLEngine on
+        SSLCertificateFile /etc/ssl/ditiss/fullchain.crt
+        SSLCertificateKeyFile /etc/ssl/ditiss/server.key
+    </VirtualHost>
+
+    Save and exit.
+
+12. ENABLE WEBSITE
+    sudo a2ensite ditiss.conf
+
+    sudo apache2ctl configtest
+
+    sudo systemctl reload apache2
+
+13. CONFIGURE NAME RESOLUTION ON UBUNTU
+    sudo nano /etc/hosts
+
+    Add:
+    127.0.0.1 www.ditiss.local
+
+14. FIND UBUNTU IP ADDRESS
+    ip -4 addr show
+
+15. CONFIGURE WINDOWS HOSTS FILE
+    Open Notepad as Administrator.
+
+    Open:
+    C:\Windows\System32\drivers\etc\hosts
+
+    Add:
+    <UBUNTU_IP_ADDRESS> www.ditiss.local
+
+    Save the file.
+
+16. IMPORT ROOT CA CERTIFICATE IN WINDOWS
+    - Copy root.crt to Windows.
+    - Double-click root.crt.
+    - Click Install Certificate.
+    - Select Local Machine.
+    - Select Place all certificates in the following store.
+    - Browse → Trusted Root Certification Authorities.
+    - Click Next → Finish.
+    - Accept the confirmation.
+
+17. TEST WEBSITE
+    Open browser on Windows.
+
+    Visit:
+    https://www.ditiss.local
+
+    Verify that the website loads with a padlock and no certificate warning.
+
+18. VERIFY CERTIFICATE
+    - Click the padlock icon.
+    - Open Certificate details.
+    - Verify the certificate subject: www.ditiss.local.
+    - Verify the issuer: DITISS Sub CA.
+    - Verify the certificate chain:
+      DITISS Root CA → DITISS Sub CA → www.ditiss.local

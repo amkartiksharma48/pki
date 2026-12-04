@@ -1,0 +1,32 @@
+XCA SIGN PDF
+1. Open Adobe Acrobat Reader.
+
+2. Open the PDF file that needs to be digitally signed.
+
+3. Go to:
+   All Tools → Use a certificate → Digitally Sign
+
+4. Click OK if the instruction dialog appears.
+
+5. Draw a rectangle in the PDF where you want the digital signature to appear.
+
+6. In the Sign with a Digital ID window:
+   Select your XCA Digital ID (kartik sharma).
+
+7. Click Continue.
+
+8. Review the signature details.
+
+9. Click Sign.
+
+10. Choose the location and filename for the signed PDF.
+
+11. Click Save.
+
+12. Enter the password if prompted.
+
+13. Open the saved signed PDF.
+
+14. Click the signature to view its details.
+
+15. Verify that the PDF displays the digital signature and the signer details.

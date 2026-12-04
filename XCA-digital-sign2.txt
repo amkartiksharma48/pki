@@ -1,0 +1,143 @@
+
+XCA – DIGITAL SIGNATURE OF WORD DOCUMENT
+
+1. INSTALL XCA (Ubuntu)
+
+sudo apt update
+sudo apt install -y xca
+
+2. CREATE XCA DATABASE
+
+mkdir -p ~/PKI_XCA
+
+Open XCA from Applications.
+
+File → New Database
+Database location: /home/kartik/PKI_XCA
+Database name: DITISS
+Leave password empty (if permitted).
+Save database.
+
+3. CREATE PRIVATE KEY
+
+Private Keys tab → New Key
+
+Name: Kartik-Signing-Key
+Key type: RSA
+Key size: 2048
+Click Create.
+
+4. CREATE SELF-SIGNED CERTIFICATE
+
+Certificates tab → New Certificate
+
+SOURCE TAB:
+Select: Create a self signed certificate
+Signature algorithm: SHA-256
+Template: End Entity
+Click Apply extensions.
+
+SUBJECT TAB:
+Country: IN
+Organization: CDAC
+Common Name: Kartik Sharma
+Select private key: Kartik-Signing-Key
+
+EXTENSIONS TAB:
+Type: End Entity
+CA: FALSE
+Validity: Set required validity period.
+
+KEY USAGE TAB:
+Select: Digital Signature
+Extended Key Usage: E-mail Protection (if required)
+
+Click OK.
+
+5. EXPORT CERTIFICATE AND PRIVATE KEY
+
+Certificates tab:
+Select Kartik-Signing-Certificate
+Export → PEM
+Save as:
+Kartik-Signing-Certificate.crt
+
+Private Keys tab:
+Select Kartik-Signing-Key
+Export → PKCS#12
+Include associated certificate.
+Set an export password.
+Save as:
+Kartik-Signing-Certificate.p12
+
+6. COPY P12 TO WINDOWS
+
+Mount VMware shared folder if required:
+
+sudo mkdir -p /mnt/hgfs
+sudo vmhgfs-fuse .host:/PKI_SHARED /mnt/hgfs -o allow_other
+
+Copy:
+
+cp ~/PKI_XCA/Kartik-Signing-Certificate.p12 /mnt/hgfs/
+
+7. IMPORT DIGITAL ID INTO WINDOWS
+
+On Windows:
+
+Press Win + R
+Run: certmgr.msc
+
+Personal → Certificates
+Right-click Certificates → All Tasks → Import
+
+Select:
+Kartik-Signing-Certificate.p12
+
+Enter export password.
+Select:
+Personal store
+
+Finish the import.
+
+8. CREATE WORD DOCUMENT
+
+Open Microsoft Word.
+Create a new document.
+Enter sample text.
+Save as:
+PKI_Digital_Signature.docx
+
+9. INSERT SIGNATURE LINE
+
+Insert → Signature Line
+Select Microsoft Office Signature Line.
+
+Fill in:
+Suggested signer: Kartik Sharma
+Title: Student
+
+Click OK.
+
+10. DIGITALLY SIGN WORD DOCUMENT
+
+Double-click the signature line.
+
+Click Change if another certificate is selected.
+
+Select:
+Kartik-Signing-Certificate
+
+Click Sign.
+
+Save the document.
+
+11. VERIFY DIGITAL SIGNATURE
+
+Open the signed Word document.
+
+Check the signature line.
+Open the Signatures pane:
+File → Info → View Signatures
+
+Verify signer name and signature status.
