@@ -1,0 +1,27 @@
+RSA
+
+# STEP 1: Generate RSA private key (2048-bit)
+openssl genrsa -out private_key.pem 2048
+
+# STEP 2: Extract public key
+openssl rsa -in private_key.pem -pubout -out public_key.pem
+
+# STEP 3: Create a sample text file
+echo "This is my RSA encryption practical for CDAC PKI." > plaintext.txt
+
+# STEP 4: Encrypt using public key
+openssl pkeyutl -encrypt \
+-in plaintext.txt \
+-out encrypted.bin \
+-pubkey public_key.pem \
+-pkeyopt rsa_padding_mode:oaep
+
+# STEP 5: Decrypt using private key
+openssl pkeyutl -decrypt \
+-in encrypted.bin \
+-out decrypted.txt \
+-inkey private_key.pem \
+-pkeyopt rsa_padding_mode:oaep
+
+# STEP 6: Verify decrypted content
+cat decrypted.txt

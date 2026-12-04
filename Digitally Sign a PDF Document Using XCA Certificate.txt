@@ -1,0 +1,60 @@
+# Session 9 – Digitally Sign a PDF Document Using XCA Certificate
+
+## Part 1: Import the Digital ID into Adobe Acrobat Reader
+
+1. Open Adobe Acrobat Reader.
+2. Go to **Menu → Preferences**.
+3. Select **Signatures**.
+4. Under **Identities & Trusted Certificates**, click **More**.
+5. Click the import identity icon.
+6. Select **A File**.
+7. Browse to the exported certificate:
+
+   `D:\PKI_SHARED\Kartik-Signing-Certificate.p12`
+
+8. Select the `.p12` file and click Open.
+9. Enter the export password that was set in XCA.
+10. Complete the import.
+11. Verify that the Digital ID appears with the name `kartik sharma`.
+
+## Part 2: Prepare the PDF Document
+
+1. Open Microsoft Word.
+2. Create a sample document containing some text.
+3. Go to **File → Save As**.
+4. Select PDF as the file format.
+5. Save the file as:
+
+   `samplepdf.pdf`
+
+## Part 3: Digitally Sign the PDF
+
+1. Open Adobe Acrobat Reader.
+2. Select **File → Open**.
+3. Open `samplepdf.pdf`.
+4. Go to **All Tools → Use a certificate**.
+5. Select **Digitally sign**.
+6. If an information prompt appears, click OK.
+7. Draw a rectangle at the location where the digital signature should appear.
+8. Select the imported Digital ID:
+
+   `kartik sharma`
+
+9. Click **Continue**.
+10. Review the signature appearance.
+11. Enter the `.p12` export password if prompted.
+12. Leave **Lock document after signing** unchecked.
+13. Click **Sign**.
+14. Save the signed document as:
+
+    `samplepdf-signed.pdf`
+
+## Part 4: Verify the Digital Signature
+
+1. Open the signed PDF in Acrobat Reader.
+2. Check the signature validation banner at the top.
+3. Verify that Acrobat displays:
+
+   **Signed and all signatures are valid.**
+
+4. The PDF digital-signing practical is complete.

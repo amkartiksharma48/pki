@@ -1,0 +1,356 @@
+# PKI Lab: Configure HTTPS Website Using XCA and Apache
+
+## 1. Install XCA on Ubuntu
+
+Open Terminal:
+
+```bash
+sudo apt update
+sudo apt install -y xca
+```
+
+Open XCA from the Applications menu.
+
+## 2. Create an XCA database
+
+1. Open XCA.
+2. Select **File → New Database**.
+3. Choose a location, for example `/home/kartik/`.
+4. Name the database `DITISS`.
+5. Leave the password empty for this lab.
+6. Save the database.
+
+## 3. Create the Root CA
+
+### Create the Root CA private key
+
+1. Open the **Private Keys** tab.
+2. Click **New Key**.
+3. Name: `root`
+4. Key type: RSA
+5. Key size: 4096 bits.
+6. Click **Create**.
+
+### Create the Root CA certificate
+
+1. Open the **Certificates** tab.
+2. Click **New Certificate**.
+3. In the **Source** tab:
+   - Select **Create a self signed certificate**.
+   - Signature algorithm: SHA-256.
+   - Template: `[default] CA`.
+   - Click **Apply extensions**.
+4. In the **Subject** tab, enter:
+   - Country: `IN`
+   - Organisation: `CDAC`
+   - Common Name: `DITISS Root CA`
+   - Select the `root` private key.
+5. In the **Extensions** tab:
+   - Type: Certification Authority.
+   - Validity: 10 years.
+   - Click **Apply**.
+6. In the **Key usage** tab:
+   - Select Certificate Sign.
+   - Select CRL Sign.
+7. Click **OK**.
+
+## 4. Create the Sub CA
+
+### Create the Sub CA private key
+
+1. Open **Private Keys → New Key**.
+2. Name: `sub`
+3. Key type: RSA.
+4. Key size: 2048 bits.
+5. Click **Create**.
+
+### Create the Sub CA certificate
+
+1. Open **Certificates → New Certificate**.
+2. In the **Source** tab:
+   - Select **Use this Certificate for signing**.
+   - Choose `DITISS Root CA`.
+   - Template: `[default] CA`.
+   - Click **Apply extensions**.
+3. In the **Subject** tab:
+   - Common Name: `DITISS Sub CA`.
+   - Select the `sub` private key.
+4. In the **Extensions** tab:
+   - Type: Certification Authority.
+   - Path length: `0`.
+   - Validity: 5 years.
+   - Click **Apply**.
+5. In the **Key usage** tab:
+   - Select Certificate Sign.
+   - Select CRL Sign.
+6. Click **OK**.
+
+The Sub CA should appear underneath the Root CA in the Certificates tab.
+
+## 5. Create the Website Server Certificate
+
+### Create the server private key
+
+1. Open **Private Keys → New Key**.
+2. Name: `server`
+3. Key type: RSA.
+4. Key size: 2048 bits.
+5. Click **Create**.
+
+### Create the server certificate
+
+1. Open **Certificates → New Certificate**.
+2. In the **Source** tab:
+   - Select **Use this Certificate for signing**.
+   - Choose `DITISS Sub CA`.
+   - Template: `[default] TLS_server`.
+   - Click **Apply extensions**.
+3. In the **Subject** tab:
+   - Country: `IN`
+   - Organisation: `CDAC`
+   - Common Name: `ditiss.local`
+   - Select the `server` private key.
+4. In the **Extensions** tab:
+   - Type: End Entity.
+   - Validity: 1 year.
+   - Click **Apply**.
+   - Open Subject Alternative Name (SAN) → Edit.
+   - Add:
+     - `DNS:ditiss.local`
+     - `DNS:www.ditiss.local`
+   - Apply the changes.
+5. In the **Key usage** tab, confirm:
+   - Digital Signature.
+   - Key Encipherment.
+   - TLS Web Server Authentication under Extended Key Usage.
+6. Click **OK**.
+
+## 6. Export the certificates and private key
+
+Create/use the shared folder:
+
+```bash
+sudo mkdir -p /mnt/hgfs/PKI_SHARED
+```
+
+In XCA, use the **Certificates** tab.
+
+### Export Root CA certificate
+
+1. Select `DITISS Root CA`.
+2. Click **Export**.
+3. Choose PEM (`*.crt`).
+4. Save as:
+
+`/mnt/hgfs/PKI_SHARED/DITISS_Root_CA.crt`
+
+### Export Sub CA certificate
+
+1. Select `DITISS Sub CA`.
+2. Click **Export**.
+3. Choose PEM (`*.crt`).
+4. Save as:
+
+`/mnt/hgfs/PKI_SHARED/DITISS_Sub_CA.crt`
+
+### Export the website certificate chain
+
+1. Select the website certificate (`ditiss.local`).
+2. Click **Export**.
+3. Choose **PEM chain**.
+4. Save as:
+
+`/mnt/hgfs/PKI_SHARED/fullchain.pem`
+
+### Export the server private key
+
+1. Open the **Private Keys** tab.
+2. Select `server`.
+3. Click **Export**.
+4. Choose **PEM private**.
+5. Do not set an export password.
+6. Save as:
+
+`/mnt/hgfs/PKI_SHARED/server.key`
+
+## 7. Install Apache on Ubuntu
+
+Open Terminal:
+
+```bash
+sudo apt install -y apache2
+sudo a2enmod ssl
+sudo ufw allow 'Apache Full'
+```
+
+Create the SSL certificate directory:
+
+```bash
+sudo mkdir -p /etc/ssl/ditiss
+```
+
+Copy the certificate chain and private key:
+
+```bash
+sudo cp /mnt/hgfs/PKI_SHARED/fullchain.pem /etc/ssl/ditiss/
+sudo cp /mnt/hgfs/PKI_SHARED/server.key /etc/ssl/ditiss/
+```
+
+Set permissions on the private key:
+
+```bash
+sudo chmod 600 /etc/ssl/ditiss/server.key
+```
+
+## 8. Create the website directory and homepage
+
+```bash
+sudo mkdir -p /var/www/ditiss
+```
+
+Create the homepage:
+
+```bash
+echo "<h1>Welcome to DITISS</h1>" | sudo tee /var/www/ditiss/index.html
+```
+
+## 9. Configure the Apache HTTPS website
+
+Open the configuration file:
+
+```bash
+sudo nano /etc/apache2/sites-available/ditiss.conf
+```
+
+Enter the following configuration:
+
+```apache
+<VirtualHost *:443>
+    ServerName ditiss.local
+    ServerAlias www.ditiss.local
+
+    DocumentRoot /var/www/ditiss
+
+    SSLEngine on
+    SSLCertificateFile /etc/ssl/ditiss/fullchain.pem
+    SSLCertificateKeyFile /etc/ssl/ditiss/server.key
+</VirtualHost>
+```
+
+Save and exit:
+- Ctrl + O → Enter.
+- Ctrl + X.
+
+## 10. Enable the Apache website
+
+Run:
+
+```bash
+sudo a2ensite ditiss.conf
+sudo a2dissite 000-default.conf
+sudo apache2ctl configtest
+```
+
+The output should show:
+
+`Syntax OK`
+
+Restart Apache:
+
+```bash
+sudo systemctl restart apache2
+```
+
+## 11. Configure name resolution on Ubuntu
+
+Open the hosts file:
+
+```bash
+sudo nano /etc/hosts
+```
+
+Add:
+
+```text
+127.0.0.1    ditiss.local
+127.0.0.1    www.ditiss.local
+```
+
+Save and exit.
+
+## 12. Find the Ubuntu VM IP address
+
+Run:
+
+```bash
+hostname -I
+```
+
+Note the Ubuntu VM's IP address. Use the reachable IP address of the VM in the next step.
+
+## 13. Configure the Windows hosts file
+
+On the Windows host:
+
+1. Open Notepad as Administrator.
+2. Select File → Open.
+3. Navigate to:
+
+`C:\Windows\System32\drivers\etc\hosts`
+
+4. Change the file filter to **All Files**.
+5. Open `hosts`.
+6. At the bottom, add the following lines, replacing `UBUNTU_VM_IP` with the actual Ubuntu IP:
+
+```text
+UBUNTU_VM_IP    ditiss.local
+UBUNTU_VM_IP    www.ditiss.local
+```
+
+7. Save the file.
+
+## 14. Import the Root CA certificate into Windows
+
+1. Open the shared folder `D:\PKI_SHARED`.
+2. Double-click `DITISS_Root_CA.crt`.
+3. Click **Install Certificate**.
+4. Select **Local Machine**.
+5. Click Next.
+6. Select **Place all certificates in the following store**.
+7. Click Browse.
+8. Select **Trusted Root Certification Authorities**.
+9. Click OK → Next → Finish.
+10. If Windows displays a security warning, click Yes to confirm that you trust your lab-created Root CA.
+11. Wait for the successful import message.
+12. Close the certificate window.
+
+## 15. Test the website
+
+On Windows:
+
+1. Open Google Chrome.
+2. Enter:
+
+`https://ditiss.local`
+
+3. Press Enter.
+4. The page should display:
+
+**Welcome to DITISS**
+
+5. Confirm that the browser does not show a certificate warning.
+
+You can also test:
+
+`https://www.ditiss.local`
+
+## 16. Final verification
+
+The practical is complete when:
+
+- The Root CA and Sub CA are visible in XCA.
+- The website certificate is issued by the Sub CA.
+- Apache is running.
+- The website opens through HTTPS.
+- The Root CA is installed in Windows Trusted Root Certification Authorities.
+- The browser opens the website without a certificate warning.

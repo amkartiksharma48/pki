@@ -1,0 +1,207 @@
+CRYPTOOL
+
+
+DES
+STEP 1: Enter plaintext
+HELLO WORLD THIS IS DES ENCRYPTION
+
+STEP 2: Navigate to
+Encrypt/Decrypt → Symmetric (modern) → DES (CBC)...
+
+STEP 3: Configure encryption
+- Enter an 8-character key (example: CDAC2026).
+- Select an IV if prompted.
+- Click Encrypt/Execute.
+
+STEP 4: Copy or save the ciphertext.
+
+STEP 5: Navigate to
+Encrypt/Decrypt → Symmetric (modern) → DES (CBC)...
+
+STEP 6: Select Decryption (if prompted).
+- Enter the SAME key: CDAC2026.
+- Enter the SAME IV.
+- Click Decrypt/Execute.
+
+STEP 7: Verify the output.
+HELLO WORLD THIS IS DES ENCRYPTION
+
+TRIPLE DES
+STEP 1: Enter plaintext
+HELLO WORLD THIS IS 3DES ENCRYPTION
+
+STEP 2: Navigate to
+Encrypt/Decrypt → Symmetric (modern) → Triple DES (CBC)...
+
+STEP 3: Enter the encryption key when prompted.
+Use the required key format shown by CrypTool.
+
+STEP 4: Select IV if prompted.
+
+STEP 5: Click Encrypt/Execute.
+
+STEP 6: Repeat the same menu selection for decryption.
+
+STEP 7: Enter the SAME key and IV.
+
+STEP 8: Click Decrypt/Execute.
+
+STEP 9: Verify the original plaintext.
+
+
+
+RC4 Encryption and Decryption
+STEP 1: Enter plaintext
+HELLO WORLD THIS IS RC4 ENCRYPTION
+
+STEP 2: Navigate to
+Encrypt/Decrypt → Symmetric (modern) → RC4...
+
+STEP 3: Enter key
+CDAC2026
+
+STEP 4: Click Encrypt/Execute.
+
+STEP 5: Save or copy ciphertext.
+
+STEP 6: Repeat RC4 selection.
+
+STEP 7: Select Decryption if prompted.
+
+STEP 8: Enter the SAME key.
+
+STEP 9: Click Decrypt/Execute.
+
+STEP 10: Verify original plaintext.
+
+
+
+AES Encryption and Decryption
+STEP 1: Enter plaintext
+HELLO WORLD THIS IS AES ENCRYPTION
+
+STEP 2: Navigate to
+Encrypt/Decrypt → Symmetric (modern) → AES (CBC)...
+
+STEP 3: Enter AES key when prompted.
+Select 128, 192 or 256-bit key size.
+
+STEP 4: Enter IV if prompted.
+
+STEP 5: Click Encrypt/Execute.
+
+STEP 6: Save or copy ciphertext.
+
+STEP 7: Repeat AES (CBC) selection.
+
+STEP 8: Select Decryption if prompted.
+
+STEP 9: Enter the SAME key and IV.
+
+STEP 10: Click Decrypt/Execute.
+
+STEP 11: Verify original plaintext.
+
+
+RSA – Asymmetric Encryption and Decryption
+STEP 1: Create a new text window.
+
+Enter:
+HELLO WORLD THIS IS RSA ENCRYPTION
+
+STEP 2: Navigate to:
+Encrypt/Decrypt → Asymmetric → RSA
+
+STEP 3: Generate or select an RSA key pair.
+
+STEP 4: Select the PUBLIC KEY.
+
+STEP 5: Click Encrypt.
+
+STEP 6: View the generated ciphertext.
+
+STEP 7: Select the ciphertext window.
+
+STEP 8: Navigate to:
+Encrypt/Decrypt → Asymmetric → RSA
+
+STEP 9: Select the corresponding PRIVATE KEY.
+
+STEP 10: Click Decrypt.
+
+STEP 11: Verify the original plaintext.
+
+
+ECC
+========================================
+1. RSA ENCRYPTION AND DECRYPTION
+========================================
+
+STEP 1: Generate RSA key pair.
+
+Navigate to:
+Digital Signatures/PKI → Generate/Import Keys
+
+STEP 2:
+- Select RSA.
+- Choose key length (1024 bits for demonstration).
+- Enter user details and PIN if prompted.
+- Click Generate New Key Pair.
+- Save the key pair.
+
+STEP 3: Create a new text window.
+
+Enter:
+HELLO WORLD THIS IS RSA ENCRYPTION
+
+STEP 4: Navigate to:
+Encrypt/Decrypt → Asymmetric → RSA Encryption
+
+STEP 5:
+- Select the generated RSA public key.
+- Click Encrypt.
+
+STEP 6: View the generated ciphertext.
+
+STEP 7: Navigate to:
+Encrypt/Decrypt → Asymmetric → RSA Decryption
+
+STEP 8:
+- Select the corresponding RSA private key.
+- Enter PIN if prompted.
+- Click Decrypt.
+
+STEP 9: Verify the original plaintext.
+
+
+========================================
+2. ECC – ELLIPTIC CURVE CRYPTOGRAPHY
+========================================
+
+STEP 1: Open CrypTool.
+
+STEP 2: Navigate to:
+Indiv. Procedures → Number Theory – Interactive
+→ Point Addition on Elliptic Curves
+
+STEP 3: Select a point P on the curve.
+
+STEP 4: Select another point Q.
+
+STEP 5: Click P+Q.
+
+STEP 6: Observe the resulting point R.
+
+STEP 7: Perform point doubling.
+- Select point P.
+- Click 2*P.
+- Observe the resulting point.
+
+STEP 8: Experiment with different curve parameters.
+
+STEP 9: Observe the calculation log.
+
+
+========================================
+END OF PRACTICAL
+========================================

@@ -1,0 +1,34 @@
+Diffie Heilman key exchange
+
+# STEP 1: Generate Diffie-Hellman parameters
+openssl dhparam -out dhparams.pem 2048
+
+# STEP 2: Generate Alice's private key
+openssl genpkey -paramfile dhparams.pem -out alice_private.pem
+
+# STEP 3: Generate Alice's public key
+openssl pkey -in alice_private.pem -pubout -out alice_public.pem
+
+# STEP 4: Generate Bob's private key
+openssl genpkey -paramfile dhparams.pem -out bob_private.pem
+
+# STEP 5: Generate Bob's public key
+openssl pkey -in bob_private.pem -pubout -out bob_public.pem
+
+# STEP 6: Alice generates the shared secret using Bob's public key
+openssl pkeyutl -derive \
+-inkey alice_private.pem \
+-peerkey bob_public.pem \
+-out alice_secret.bin
+
+# STEP 7: Bob generates the shared secret using Alice's public key
+openssl pkeyutl -derive \
+-inkey bob_private.pem \
+-peerkey alice_public.pem \
+-out bob_secret.bin
+
+# STEP 8: Compare both shared secrets
+cmp alice_secret.bin bob_secret.bin
+
+# STEP 9: Display shared secret (hexadecimal)
+xxd -p alice_secret.bin

@@ -1,0 +1,184 @@
+OPENSSL HTTPS HOSING-->
+
+sudo apt update
+sudo apt install -y openssl apache2 bind9 dnsutils
+
+mkdir -p ~/PKI_LAB/{rootca,subca,web}/{certs,csr,private}
+
+chmod 700 ~/PKI_LAB/rootca/private
+chmod 700 ~/PKI_LAB/subca/private
+chmod 700 ~/PKI_LAB/web/private
+
+
+cd ~/PKI_LAB/rootca
+
+openssl genrsa -traditional -out private/rootca.key 4096
+
+openssl req -new -key private/rootca.key \
+-out csr/rootca.csr \
+-subj "/C=IN/ST=MH/L=PUNE/O=CDAC/OU=DITISS/CN=DITISS Root CA"
+
+nano rootca_ext.cnf
+
+paste- basicConstraints = critical, CA:TRUE
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = none
+keyUsage = critical, keyCertSign, cRLSign
+
+exit
+
+openssl x509 -req -in csr/rootca.csr \
+-signkey private/rootca.key \
+-out certs/rootca.crt \
+-days 3650 -sha256 \
+-extfile rootca_ext.cnf
+
+openssl x509 -in certs/rootca.crt -text -noout
+
+Create the Subordinate CA (Sub CA)--
+
+cd ~/PKI_LAB/subca
+openssl genrsa -traditional -out private/subca.key 4096
+
+openssl req -new -key private/subca.key \
+-out csr/subca.csr \
+-subj "/C=IN/ST=MH/L=PUNE/O=CDAC/OU=DITISS/CN=DITISS Sub CA"
+
+nano subca_ext.cnf
+
+basicConstraints = critical, CA:TRUE, pathlen:0
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid,issuer
+keyUsage = critical, keyCertSign, cRLSign
+
+
+openssl x509 -req -in csr/subca.csr \
+-CA ../rootca/certs/rootca.crt \
+-CAkey ../rootca/private/rootca.key \
+-CAcreateserial \
+-out certs/subca.crt \
+-days 1825 -sha256 \
+-extfile subca_ext.cnf
+
+openssl verify -CAfile ../rootca/certs/rootca.crt certs/subca.crt
+
+
+Create the Website Certificate--
+
+cd ~/PKI_LAB/web
+
+openssl genrsa -traditional -out private/website.key 2048
+
+openssl req -new -key private/website.key \
+-out csr/website.csr \
+-subj "/C=IN/ST=MH/L=PUNE/O=CDAC/OU=DITISS/CN=www.pgditiss.local"
+
+nano website_ext.cnf
+
+basicConstraints = critical, CA:FALSE
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid,issuer
+keyUsage = critical, digitalSignature, keyEncipherment
+extendedKeyUsage = serverAuth
+subjectAltName = @alt_names
+
+[alt_names]
+DNS.1 = www.pgditiss.local
+
+---
+
+
+
+openssl x509 -req -in csr/website.csr \
+-CA ../subca/certs/subca.crt \
+-CAkey ../subca/private/subca.key \
+-CAcreateserial \
+-out certs/website.crt \
+-days 365 -sha256 \
+-extfile website_ext.cnf
+
+
+openssl verify \
+-CAfile ../rootca/certs/rootca.crt \
+-untrusted ../subca/certs/subca.crt \
+certs/website.crt
+
+openssl x509 -in certs/website.crt -text -noout
+
+Configure Apache HTTPS-->
+
+cat certs/website.crt ../subca/certs/subca.crt > certs/fullchain.crt
+
+sudo apt install apache2 -y
+sudo a2enmod ssl
+
+
+sudo cp certs/fullchain.crt /etc/ssl/certs/ditiss-fullchain.crt
+
+sudo cp private/website.key /etc/ssl/private/ditiss-web.key
+
+sudo chmod 600 /etc/ssl/private/ditiss-web.key
+
+
+
+
+sudo nano /etc/apache2/sites-available/ditiss-ssl.conf
+
+<VirtualHost *:443>
+    ServerName www.pgditiss.local
+    DocumentRoot /var/www/html
+
+    SSLEngine on
+    SSLCertificateFile /etc/ssl/certs/ditiss-fullchain.crt
+    SSLCertificateKeyFile /etc/ssl/private/ditiss-web.key
+</VirtualHost>
+
+
+
+sudo a2ensite ditiss-ssl
+sudo systemctl restart apache2
+sudo apache2ctl configtest
+sudo systemctl reload apache2
+sudo systemctl status apache2
+
+Configure Windows to access the HTTPS website-->
+
+hostname -I (on ubuntu)
+cp ~/PKI_LAB/rootca/certs/rootca.crt /mnt/hgfs/PKI_SHARED/
+
+on windows-> win+r -> certmgr.msc-> Open Trusted Root Certification Authorities.-> Right-click Certificates → All Tasks → Import. Select rootca.crt from your shared folder.Complete the import wizard.
+
+Configure the Windows hosts file-->
+
+Open Notepad as Administrator.
+
+Open: C:\Windows\System32\drivers\etc\hosts
+       add this line in the bottom 192.168.37.131(your ubuntu ip)    www.pgditiss.local (save file)
+
+open cmd as admin and ipconfig /flushdns
+
+open browser and visit https://www.pgditiss.local    
+to check if shared folder is mounted, vmware-hgfsclient->sudo vmhgfs-fuse .host:/PKI_SHARED /mnt/hgfs -o allow_other-> ls /mnt/hgfs/ --> cp ~/PKI_LAB/rootca/certs/rootca.crt /mnt/hgfs/
+ls /mnt/hgfs/rootca.crt
+
+Then import rootca.crt into Windows:
+1. Press Win + R → certmgr.msc.
+2. Trusted Root Certification Authorities → Certificates.
+3. Right-click → All Tasks → Import.
+4. Select rootca.crt.
+5. Finish the wizard.
+
+Configure the Windows Hosts File-->
+
+1. Open the Hosts file
+1. Open Start and search for Notepad.
+2. Right-click → Run as administrator.
+3. In Notepad, select File → Open.
+4. Navigate to: C:\Windows\System32\drivers\etc
+ add entry in last 192.168.178.130    www.pgditiss.local
+
+ping www.pgditiss.local  In Chrome, visit:
+https://www.pgditiss.local
+
+
+

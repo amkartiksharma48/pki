@@ -1,0 +1,22 @@
+random PKI-->
+
+access shared folder from /mnt/hgfs
+
+to mount the added foler if cant access, 
+
+vmware-hgfsclient-->sudo mkdir -p /mnt/hgfs--> sudo vmhgfs-fuse .host:/ /mnt/hgfs -o allow_other --> ls /mnt/hgfs/
+
+
+COMMANDS--> sudo apt update
+sudo apt install -y open-vm-tools open-vm-tools-desktop
+
+sudo mkdir -p /mnt/hgfs
+
+sudo vmhgfs-fuse .host:/PKI_SHARED /mnt/hgfs -o allow_other
+
+ls /mnt/hgfs
+
+Copy a certificate to the shared folder: cp ~/PKI_LAB/rootca/certs/rootca.crt /mnt/hgfs/PKI_SHARED/
+
+
+ls /mnt/hgfs/PKI_SHARED

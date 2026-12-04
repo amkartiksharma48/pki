@@ -1,0 +1,105 @@
+# Practical: Creating a Digital Signature Using XCA and Signing a Word Document
+
+## Objective
+To create a digital certificate and private key using XCA, export them in PKCS#12 format, import the certificate into Windows, and digitally sign a Microsoft Word document.
+
+## Step 1: Install and Open XCA
+1. Open the Ubuntu terminal.
+2. Install XCA:
+
+   `sudo apt install xca openssl -y`
+
+3. Launch XCA:
+
+   `xca`
+
+## Step 2: Create an XCA Database
+1. Open XCA.
+2. Select File → New Database.
+3. Create a database named `DITISS`.
+4. Save it as `DITISS.xdb` in your home directory.
+
+## Step 3: Generate a Private Key
+1. Open the Private Keys tab.
+2. Click New Key.
+3. Enter the key name: `Kartik-Signing-Key`.
+4. Select RSA as the key type.
+5. Set the key size to 2048 bits.
+6. Generate the key.
+
+## Step 4: Create a Digital Certificate
+1. Open the Certificates tab.
+2. Click New Certificate.
+3. Enter the certificate's subject details:
+   - Common Name (CN): Kartik Sharma
+   - Organization (O): CDAC
+   - Country (C): IN
+4. Configure the certificate as an end-entity certificate.
+5. Under the Key Usage tab, select Digital Signature.
+6. Select the generated private key as the certificate's signing key.
+7. Complete the certificate creation.
+
+## Step 5: Export the Certificate and Private Key
+1. Select the created certificate in XCA.
+2. Click Export.
+3. Choose `PKCS #12 (*.pfx)` as the export format.
+4. Set the filename to:
+
+   `Kartik-Signing-Certificate.p12`
+
+5. Save it in the shared folder:
+
+   `/mnt/hgfs/PKI_SHARED/`
+
+6. Set a password to protect the exported private key.
+7. Click OK.
+
+**Note:** PKCS#12 bundles the certificate and its associated private key into one password-protected file.
+
+## Step 6: Import the Certificate into Windows
+1. Open the shared folder `D:\PKI_SHARED` in Windows.
+2. Double-click `Kartik-Signing-Certificate.p12`.
+3. The Certificate Import Wizard opens.
+4. Enter the password used during export.
+5. Select the Personal certificate store.
+6. Complete the import wizard.
+
+The certificate and private key are now available in the Windows Certificate Store.
+
+## Step 7: Prepare the Word Document
+1. Open Microsoft Word.
+2. Create a new document.
+3. Enter sample text, for example:
+
+   "This is some sample text for PKI XCA certificate signing."
+
+4. Save the document as `testdoc.docx`.
+5. Go to Insert → Signature Line → Microsoft Office Signature Line.
+6. Enter the signer's name and designation.
+7. Insert the signature line.
+
+## Step 8: Digitally Sign the Word Document
+1. Double-click the signature line.
+2. The Sign dialog appears.
+3. Enter the signer's name.
+4. Click Change to select the digital certificate.
+5. Select the imported certificate (`kartik sharma`).
+6. Word may display a warning that the certificate cannot be verified because it is self-signed.
+7. For this local lab exercise, confirm that you want to use the certificate.
+8. Click Sign.
+
+## Step 9: Verify the Result
+1. Word displays a message confirming that the signature was saved.
+2. The document displays the signer's name and signature information.
+3. The document is marked as final.
+4. Any subsequent modification to the signed document will invalidate the signature.
+
+## Result
+Successfully generated a private key and digital certificate using XCA, exported them in PKCS#12 format, imported them into the Windows Certificate Store, and digitally signed a Microsoft Word document using the certificate.
+
+## Important Concepts
+- **Private Key:** Used to generate the digital signature.
+- **Public Key:** Used to verify the digital signature.
+- **Digital Certificate:** Binds the identity of the signer to their public key.
+- **PKCS#12 (.p12/.pfx):** A file format that stores a certificate along with its private key.
+- **Digital Signature:** Provides authenticity and integrity of the signed document.

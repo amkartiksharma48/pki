@@ -1,0 +1,28 @@
+AES
+# STEP 1: Create a text file
+echo "This is my AES encryption practical for CDAC PKI." > demo.txt
+
+# STEP 2: Verify the file
+cat demo.txt
+
+# STEP 3: Encrypt using AES-256-CBC
+openssl enc -aes-256-cbc -salt \
+-in demo.txt \
+-out demo_aes.enc \
+-pbkdf2
+
+# Enter password: CDAC@PKI2026
+
+# STEP 4: Verify encryption
+cat demo_aes.enc
+
+# STEP 5: Decrypt the file
+openssl enc -d -aes-256-cbc -salt \
+-in demo_aes.enc \
+-out decrypted.txt \
+-pbkdf2
+
+# Enter the same password: CDAC@PKI2026
+
+# STEP 6: Verify decrypted content
+cat decrypted.txt
